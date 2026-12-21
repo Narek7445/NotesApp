@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>Blueprint Playground</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+  <!-- World canvas -->
+  <canvas id="stage" aria-label="Blueprint canvas"></canvas>
+
+  <!-- Floating chrome -->
+  <div class="chrome">
+    <header class="panel appbar" aria-label="Project">
+      <div class="brand">
+        <span class="brand-mark" data-icon="brand" data-size="22"></span>
+        <span class="brand-name">Blueprint<span class="brand-sub"> Playground</span></span>
+      </div>
+      <span class="sep"></span>
+      <div class="btn-row">
+        <button class="btn btn-icon" id="undoBtn" data-command="undo" aria-label="Undo"><span data-icon="undo"></span></button>
+        <button class="btn btn-icon" id="redoBtn" data-command="redo" aria-label="Redo"><span data-icon="redo"></span></button>
+        <button class="btn btn-icon" id="pauseBtn" data-command="togglePause" aria-label="Pause simulation"><span data-icon="pause"></span></button>
+      </div>
+      <span class="sep"></span>
+      <div class="menu-wrap">
+        <button class="btn btn-icon" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu" title="Project menu"><span data-icon="menu"></span></button>
+        <div class="menu" id="fileMenu" role="menu" hidden>
+          <button class="menu-item" role="menuitem" data-command="exportFile"><span data-icon="download" data-size="18"></span><span>Export blueprint</span><kbd data-shortcut="exportFile"></kbd></button>
+          <button class="menu-item" role="menuitem" data-command="importFile"><span data-icon="upload" data-size="18"></span><span>Import blueprint…</span></button>
+          <div class="menu-sep" role="separator"></div>
+          <button class="menu-item" role="menuitem" data-command="loadExample"><span data-icon="sparkle" data-size="18"></span><span>Load example</span></button>
+          <button class="menu-item" role="menuitem" data-command="fitView"><span data-icon="fit" data-size="18"></span><span>Fit to blueprint</span><kbd data-shortcut="fitView"></kbd></button>
+          <div class="menu-sep" role="separator"></div>
+          <button class="menu-item danger" role="menuitem" data-command="clearAll"><span data-icon="erase" data-size="18"></span><span>Clear canvas</span></button>
+        </div>
+      </div>
+      <span class="save-state" id="saveState" role="status"><span class="dot"></span><span id="saveText">Saved</span></span>
+    </header>
+
+    <div class="panel viewbar" aria-label="View">
+      <button class="btn btn-icon" data-command="zoomOut" aria-label="Zoom out"><span data-icon="minus"></span></button>
+      <button class="btn btn-text" id="zoomReadout" data-command="resetZoom" title="Reset zoom">100%</button>
+      <button class="btn btn-icon" data-command="zoomIn" aria-label="Zoom in"><span data-icon="plus"></span></button>
+      <button class="btn btn-icon" data-command="fitView" aria-label="Fit to blueprint"><span data-icon="fit"></span></button>
+      <span class="sep"></span>
+      <span class="coords" id="coordReadout" title="Cell under the cursor">0, 0</span>
+      <span class="sep"></span>
+      <button class="btn btn-icon" id="themeBtn" data-command="toggleTheme" aria-label="Toggle theme"><span data-icon="moon"></span></button>
+      <button class="btn btn-icon" data-command="openHelp" aria-label="Help and shortcuts"><span data-icon="help"></span></button>
+    </div>
+
+    <div class="dock-area">
+      <div class="panel tool-hint" id="toolHint" role="status">
+        <span class="hint-icon" id="hintIcon"></span>
+        <b id="hintName"></b>
+        <span id="hintText"></span>
+      </div>
+      <nav class="panel dock" aria-label="Tools">
+        <div class="slots" id="hotbar"></div>
+        <span class="sep"></span>
+        <button class="btn btn-icon btn-lg" id="libraryBtn" data-command="openLibrary" aria-label="Open library"><span data-icon="plus" data-size="22"></span></button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Library -->
+  <dialog id="libraryDialog" aria-labelledby="libraryTitle">
+    <div class="dialog-head">
+      <h2 id="libraryTitle">Library</h2>
+      <label class="search">
+        <span data-icon="search" data-size="16"></span>
+        <input id="librarySearch" type="search" placeholder="Search items and tools" autocomplete="off" />
+      </label>
+      <button class="btn btn-icon" data-close aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body" id="libraryBody"></div>
+  </dialog>
+
+  <!-- Item settings -->
+  <dialog id="settingsDialog" class="dialog-sm" aria-labelledby="settingsTitle">
+    <form id="settingsForm">
+      <div class="dialog-head">
+        <span class="dialog-icon" id="settingsIcon"></span>
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="btn btn-icon" data-close aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="dialog-body fields" id="settingsFields"></div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Help -->
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head">
+      <h2 id="helpTitle">Help &amp; shortcuts</h2>
+      <button class="btn btn-icon" data-close aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body" id="helpBody"></div>
+  </dialog>
+
+  <input type="file" id="importInput" accept="application/json,.json" hidden />
+
+  <!-- Core -->
+  <script src="js/core/util.js"></script>
+  <script src="js/core/registry.js"></script>
+  <script src="js/core/icons.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/commands.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/item.js"></script>
+  <script src="js/core/world.js"></script>
+
+  <!-- Simulation systems (run order comes from each system's static `order`) -->
+  <script src="js/systems/logic.js"></script>
+  <script src="js/systems/signal.js"></script>
+  <script src="js/systems/flow.js"></script>
+  <script src="js/systems/items.js"></script>
+
+  <!-- Rendering -->
+  <script src="js/render/draw.js"></script>
+  <script src="js/render/camera.js"></script>
+  <script src="js/render/renderer.js"></script>
+
+  <!-- Items: the order here is the order in the hotbar -->
+  <script src="js/items/switch.js"></script>
+  <script src="js/items/signal-block.js"></script>
+  <script src="js/items/signal-pipe.js"></script>
+  <script src="js/items/generator.js"></script>
+  <script src="js/items/pipe.js"></script>
+  <script src="js/items/battery.js"></script>
+  <script src="js/items/coal-drill.js"></script>
+  <script src="js/items/item-pipe.js"></script>
+  <script src="js/items/storage-block.js"></script>
+
+  <!-- Tools -->
+  <script src="js/tools/tool.js"></script>
+  <script src="js/tools/interact.js"></script>
+  <script src="js/tools/place.js"></script>
+  <script src="js/tools/link.js"></script>
+  <script src="js/tools/erase.js"></script>
+  <script src="js/tools/manager.js"></script>
+
+  <!-- UI -->
+  <script src="js/ui/toast.js"></script>
+  <script src="js/ui/tooltip.js"></script>
+  <script src="js/ui/dialogs.js"></script>
+  <script src="js/ui/hotbar.js"></script>
+  <script src="js/ui/library.js"></script>
+  <script src="js/ui/settings.js"></script>
+  <script src="js/ui/help.js"></script>
+  <script src="js/ui/menu.js"></script>
+
+  <!-- App -->
+  <script src="js/examples.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

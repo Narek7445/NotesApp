@@ -1,0 +1,27 @@
+.chrome { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.chrome > *, .dock-area > * { pointer-events: auto; }
+.dock-area { pointer-events: none; }
+
+.appbar, .viewbar { position: absolute; top: 14px; display: flex; align-items: center; gap: 4px; padding: 6px; }
+.appbar { left: 14px; }
+.viewbar { right: 14px; }
+.btn-row { display: flex; gap: 2px; }
+
+.dock-area {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 10px; max-width: calc(100vw - 24px);
+}
+.dock { display: flex; align-items: center; gap: 6px; padding: 7px; max-width: 100%; }
+
+@media (max-width: 900px) {
+  .brand-sub, .save-state { display: none; }
+  .coords, .viewbar .sep:nth-of-type(1) { display: none; }
+}
+@media (max-width: 640px) {
+  .slot { width: 52px; height: 52px; }
+  .slot .lbl, .tool-hint #hintText { display: none; }
+  .brand-name { display: none; }
+  .appbar, .viewbar { top: 8px; }
+  .appbar { left: 8px; } .viewbar { right: 8px; }
+  .dock-area { bottom: 10px; }
+}
